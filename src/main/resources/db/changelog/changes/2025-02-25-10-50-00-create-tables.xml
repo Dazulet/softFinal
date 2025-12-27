@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="create-permissions-table" author="student">
+        <createTable tableName="t_permissions">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="permission" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="create-users-table" author="student">
+        <createTable tableName="t_users">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="email" type="varchar(255)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="password" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="full_name" type="varchar(255)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="create-users-roles-table" author="student">
+        <createTable tableName="t_users_roles">
+            <column name="user_id" type="bigint"/>
+            <column name="roles_id" type="bigint"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_users_roles" baseColumnNames="user_id" constraintName="fk_user_role_user" referencedTableName="t_users" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_users_roles" baseColumnNames="roles_id" constraintName="fk_user_role_perm" referencedTableName="t_permissions" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="create-faculties-table" author="student">
+        <createTable tableName="t_faculties">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)"/>
+            <column name="description" type="text"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="create-groups-table" author="student">
+        <createTable tableName="t_groups">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)"/>
+            <column name="faculty_id" type="bigint"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_groups" baseColumnNames="faculty_id" constraintName="fk_group_faculty" referencedTableName="t_faculties" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="create-students-table" author="student">
+        <createTable tableName="t_students">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint"/>
+            <column name="student_id_card" type="varchar(50)"/>
+            <column name="group_id" type="bigint"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_students" baseColumnNames="user_id" constraintName="fk_student_user" referencedTableName="t_users" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_students" baseColumnNames="group_id" constraintName="fk_student_group" referencedTableName="t_groups" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="create-teachers-table" author="student">
+        <createTable tableName="t_teachers">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint"/>
+            <column name="academic_rank" type="varchar(100)"/>
+            <column name="faculty_id" type="bigint"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_teachers" baseColumnNames="user_id" constraintName="fk_teacher_user" referencedTableName="t_users" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_teachers" baseColumnNames="faculty_id" constraintName="fk_teacher_faculty" referencedTableName="t_faculties" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="create-courses-table" author="student">
+        <createTable tableName="t_courses">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(255)"/>
+            <column name="description" type="text"/>
+            <column name="credits" type="int"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="create-enrollments-table" author="student">
+        <createTable tableName="t_enrollments">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="student_id" type="bigint"/>
+            <column name="course_id" type="bigint"/>
+            <column name="enrollment_date" type="varchar(50)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_enrollments" baseColumnNames="student_id" constraintName="fk_enroll_student" referencedTableName="t_students" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_enrollments" baseColumnNames="course_id" constraintName="fk_enroll_course" referencedTableName="t_courses" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="create-schedules-table" author="student">
+        <createTable tableName="t_schedules">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="course_id" type="bigint"/>
+            <column name="teacher_id" type="bigint"/>
+            <column name="group_id" type="bigint"/>
+            <column name="lesson_day" type="varchar(50)"/>
+            <column name="lesson_time" type="varchar(50)"/>
+            <column name="room" type="varchar(50)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_schedules" baseColumnNames="course_id" constraintName="fk_sched_course" referencedTableName="t_courses" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_schedules" baseColumnNames="teacher_id" constraintName="fk_sched_teacher" referencedTableName="t_teachers" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_schedules" baseColumnNames="group_id" constraintName="fk_sched_group" referencedTableName="t_groups" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="create-grades-table" author="student">
+        <createTable tableName="t_grades">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="student_id" type="bigint"/>
+            <column name="course_id" type="bigint"/>
+            <column name="value" type="int"/>
+            <column name="mark_letter" type="varchar(2)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_grades" baseColumnNames="student_id" constraintName="fk_grade_student" referencedTableName="t_students" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_grades" baseColumnNames="course_id" constraintName="fk_grade_course" referencedTableName="t_courses" referencedColumnNames="id"/>
+    </changeSet>
+
+    <changeSet id="create-attendance-table" author="student">
+        <createTable tableName="t_attendance">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="student_id" type="bigint"/>
+            <column name="schedule_id" type="bigint"/>
+            <column name="date" type="varchar(50)"/>
+            <column name="is_present" type="boolean"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="t_attendance" baseColumnNames="student_id" constraintName="fk_att_student" referencedTableName="t_students" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="t_attendance" baseColumnNames="schedule_id" constraintName="fk_att_schedule" referencedTableName="t_schedules" referencedColumnNames="id"/>
+    </changeSet>
+
+</databaseChangeLog>
