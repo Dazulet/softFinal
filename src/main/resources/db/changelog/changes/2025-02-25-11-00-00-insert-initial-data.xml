@@ -5,28 +5,23 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                             http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!-- 1. Создаем роли -->
     <changeSet id="insert-roles" author="student">
         <insert tableName="t_permissions"><column name="permission" value="ROLE_ADMIN"/></insert>
         <insert tableName="t_permissions"><column name="permission" value="ROLE_TEACHER"/></insert>
         <insert tableName="t_permissions"><column name="permission" value="ROLE_STUDENT"/></insert>
     </changeSet>
 
-    <!-- 2. Создаем аккаунты (пароли везде 1234) -->
     <changeSet id="insert-users" author="student">
-        <!-- Администратор (ID 1) -->
         <insert tableName="t_users">
             <column name="email" value="admin@univ.kz"/>
             <column name="password" value="1234"/>
             <column name="full_name" value="System Admin"/>
         </insert>
-        <!-- Преподаватель (ID 2) -->
         <insert tableName="t_users">
             <column name="email" value="teacher@univ.kz"/>
             <column name="password" value="1234"/>
             <column name="full_name" value="Professor Abai"/>
         </insert>
-        <!-- Студент (ID 3) -->
         <insert tableName="t_users">
             <column name="email" value="student@univ.kz"/>
             <column name="password" value="1234"/>
@@ -34,14 +29,12 @@
         </insert>
     </changeSet>
 
-    <!-- 3. Назначаем роли пользователям -->
     <changeSet id="assign-roles" author="student">
         <insert tableName="t_users_roles"><column name="user_id" value="1"/><column name="roles_id" value="1"/></insert> <!-- Admin -->
         <insert tableName="t_users_roles"><column name="user_id" value="2"/><column name="roles_id" value="2"/></insert> <!-- Teacher -->
         <insert tableName="t_users_roles"><column name="user_id" value="3"/><column name="roles_id" value="3"/></insert> <!-- Student -->
     </changeSet>
 
-    <!-- 4. Добавляем Факультет и Группу -->
     <changeSet id="insert-faculties-groups" author="student">
         <insert tableName="t_faculties">
             <column name="name" value="Information Technology"/>
@@ -53,7 +46,6 @@
         </insert>
     </changeSet>
 
-    <!-- 5. Создаем профили Teacher и Student (нужно для связей в базе) -->
     <changeSet id="insert-profiles" author="student">
         <insert tableName="t_teachers">
             <column name="user_id" value="2"/>
@@ -64,6 +56,24 @@
             <column name="user_id" value="3"/>
             <column name="group_id" value="1"/>
             <column name="student_id_card" value="ST-2025-001"/>
+        </insert>
+    </changeSet>
+    <changeSet id="insert-test-course" author="student">
+        <insert tableName="t_courses">
+            <column name="name" value="Java Spring Boot"/>
+            <column name="description" value="Backend Development"/>
+            <column name="credits" value="6"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="insert-test-schedule" author="student">
+        <insert tableName="t_schedules">
+            <column name="course_id" value="1"/>
+            <column name="teacher_id" value="1"/>
+            <column name="group_id" value="1"/>
+            <column name="lesson_day" value="Monday"/>
+            <column name="lesson_time" value="09:00"/>
+            <column name="room" value="405"/>
         </insert>
     </changeSet>
 </databaseChangeLog>
